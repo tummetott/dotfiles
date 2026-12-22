@@ -22,4 +22,5 @@ if command -v ip >/dev/null && ip route get 10.10.45.86 2>/dev/null | grep -qE '
     --type openai-compat \
     --base-url "http://10.10.45.86:8080/v1" \
     --discover-models true
+  model large srlabs/srlabs/default --max-tokens 16384
 fi
