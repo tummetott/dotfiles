@@ -1,44 +1,118 @@
+-- TODO: Report upstream to Rex. Exclusive modes let keys through that are
+-- bound outside the mode to actions with a menu item, such as ctrl+shift+t
+-- and ctrl+shift+n, although only the mode's own bindings should act. The
+-- menu bar likely handles those keys before the mode sees them. Seen in
+-- Rex 1.0.1 with the move mode.
+
 ---@diagnostic disable-next-line: undefined-global
 local rex = rex
 
 rex.bind('ctrl+shift+t', 'client.tab.new')
 rex.bind('ctrl+shift+s', 'pane.split', { direction = 'auto' })
 rex.bind('ctrl+shift+u', 'pane.split', { direction = 'down' })
-rex.bind('ctrl+shift+w', 'pane.close')
+rex.bind('ctrl+shift+w', 'client.close')
 rex.bind('ctrl+shift+h', 'pane.focus', { direction = 'left' })
 rex.bind('ctrl+shift+l', 'pane.focus', { direction = 'right' })
 rex.bind('ctrl+shift+j', 'pane.focus', { direction = 'down' })
 rex.bind('ctrl+shift+k', 'pane.focus', { direction = 'up' })
 rex.bind('ctrl+shift+p', 'client.tab.previous')
 rex.bind('ctrl+shift+n', 'client.tab.next')
+rex.bind('ctrl+shift+o', 'session.switch')
 rex.bind('ctrl+shift+m', 'client.mode.enter', { name = 'move' })
 rex.bind('ctrl+shift+r', 'client.tab.rename')
 rex.bind('ctrl+shift+z', 'pane.zoom')
-rex.bind('ctrl+shift+i', 'pane.move_to_new_tab')
 rex.bind('ctrl+shift+[', 'client.prompt.previous')
 rex.bind('ctrl+shift+]', 'client.prompt.next')
 for i = 1, 9 do
     rex.bind('ctrl+shift+' .. i, 'client.tab.goto', { index = i })
 end
 
+-- Moving a pane takes repeated presses, while moving it to a new tab is
+-- complete after one, so this action also leaves the move mode.
+rex.action{
+    name = 'move_to_new_tab',
+    title = 'Move Pane to New Tab',
+    run = function()
+        rex.client.queue('pane.move_to_new_tab')
+        rex.client.queue('client.mode.exit')
+    end,
+}
+
 rex.mode('move', { exclusive = true })
-for _, d in ipairs({
-    { 'h', 'left' }, { 'left', 'left' },
-    { 'j', 'down' }, { 'down', 'down' },
-    { 'k', 'up' }, { 'up', 'up' },
-    { 'l', 'right' }, { 'right', 'right' },
-}) do
-    rex.bind('move/' .. d[1], 'pane.move', { direction = d[2] })
-    if #d[1] == 1 then
-        rex.bind('move/ctrl+shift+' .. d[1], 'pane.move', { direction = d[2] })
-    end
-end
+rex.bind('move/h', 'pane.move', { direction = 'left' })
+rex.bind('move/j', 'pane.move', { direction = 'down' })
+rex.bind('move/k', 'pane.move', { direction = 'up' })
+rex.bind('move/l', 'pane.move', { direction = 'right' })
 rex.bind('move/[', 'client.tab.move', { direction = 'backward' })
-rex.bind('move/ctrl+shift+[', 'client.tab.move', { direction = 'backward' })
 rex.bind('move/]', 'client.tab.move', { direction = 'forward' })
-rex.bind('move/ctrl+shift+]', 'client.tab.move', { direction = 'forward' })
+rex.bind('move/t', 'move_to_new_tab')
 rex.bind('move/enter', 'client.mode.exit')
 rex.bind('move/esc', 'client.mode.exit')
 rex.bind('move/ctrl+c', 'client.mode.exit')
 
-rex.bind('shift+backspace', 'pane.send_key', { key = 'shift+backspace' })
+-- Toggles a floating terminal over the active tab. The terminal is found by
+-- its label, and hiding it minimizes it.
+rex.bind('ctrl+shift+enter', function()
+    local view = rex.session.view{}
+    local window, scratch
+    for _, w in ipairs(view.windows) do
+        if w.window_id == view.active_window_id then window = w end
+    end
+    for _, layer in ipairs(window.layers) do
+        if layer.kind == 'floating' and layer.blocks[1].label == 'scratch' then scratch = layer end
+    end
+
+    if not scratch then
+        local process = rex.block.call('com.superlogical.terminal', 'process', { block_id = window.focused_block_id })
+        rex.session.new_layer{
+            bounds = { 0.1, 0.1, 0.8, 0.8 },
+            focus = true,
+            layout = { block = {
+                flavor = 'com.superlogical.terminal.shell',
+                label = 'scratch',
+                options = { cwd = process.foreground.cwd },
+            } },
+        }
+    elseif scratch.state == 'minimized' then
+        rex.session.set_layer_state{ layer_id = scratch.layer_id, state = 'normal', focus = true }
+    else
+        rex.session.set_layer_state{ layer_id = scratch.layer_id, state = 'minimized' }
+    end
+    return true
+end)
+
+-- Runs chezmoi apply in a floating terminal and reloads this configuration.
+-- The float closes on success and waits for Enter after a failure so its
+-- output can be read.
+rex.bind('ctrl+shift+a', function()
+    rex.session.new_layer{
+        bounds = { 0.1, 0.1, 0.8, 0.8 },
+        focus = true,
+        layout = rex.layout.block{
+            flavor = 'com.superlogical.terminal.shell',
+            options = {
+                cwd = os.getenv('HOME'),
+                command = { 'sh', '-c', 'chezmoi apply && rex config reload || read -r' },
+            },
+        },
+    }
+    return true
+end)
+
+-- Opens the focused terminal's screen and scrollback in Neovim.
+rex.bind('ctrl+shift+e', function()
+    local output = rex.block.call('com.superlogical.terminal', 'format', { trim = true, unwrap = true })
+    local path = os.tmpname()
+    local file = io.open(path, 'w')
+    file:write(output.content)
+    file:close()
+    rex.session.new_layer{
+        bounds = { 0.1, 0.1, 0.8, 0.8 },
+        focus = true,
+        layout = rex.layout.block{
+            flavor = 'com.superlogical.terminal.shell',
+            options = { command = { 'sh', '-c', 'nvim + "$1"; rm -f "$1"', 'sh', path } },
+        },
+    }
+    return true
+end)
