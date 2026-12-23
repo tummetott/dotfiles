@@ -101,9 +101,9 @@ end)
 
 -- Opens the focused terminal's screen and scrollback in Neovim.
 rex.bind('ctrl+shift+e', function()
-    local output = rex.block.call('com.superlogical.terminal', 'format', { trim = true, unwrap = true })
+    local output = assert(rex.block.call('com.superlogical.terminal', 'format', { trim = true, unwrap = true }))
     local path = os.tmpname()
-    local file = io.open(path, 'w')
+    local file = assert(io.open(path, 'w'))
     file:write(output.content)
     file:close()
     rex.session.new_layer{
@@ -116,3 +116,43 @@ rex.bind('ctrl+shift+e', function()
     }
     return true
 end)
+
+-- Check whether a path exists, including Unix sockets.
+local function exists(path)
+    return os.rename(path, path) ~= nil
+end
+
+-- Forward the local SSH agent to the focused remote session.
+-- Each press restarts the forward.
+rex.action{
+    name = 'forward_agent',
+    title = 'Forward SSH Agent',
+    run = function(ctx)
+        if not ctx.server then
+            error('The focused session runs on this Mac, so there is no remote host to forward the agent to.', 0)
+        end
+
+        -- Resolve the CLI from REX_APP because the server has a minimal PATH.
+        local app = os.getenv('REX_APP')
+        local cli = app and app .. '/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex'
+        if not (cli and exists(cli)) then
+            error('This action needs the server of Rex for Mac.', 0)
+        end
+
+        -- Prefer Secretive over the default SSH agent.
+        local secretive = os.getenv('HOME') .. '/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh'
+        local agent = exists(secretive) and secretive or os.getenv('SSH_AUTH_SOCK')
+        if not (agent and exists(agent)) then
+            error('No SSH agent is running: start Secretive, or set SSH_AUTH_SOCK.', 0)
+        end
+
+        local h, err = rex.exec.start(
+            { cli, '-S', ctx.server, 'forward', 'ssh-agent', '--agent', agent, '-s', ctx.session_id },
+            { detach = true }
+        )
+        if not h then
+            error('rex forward could not start: ' .. tostring(err), 0)
+        end
+    end,
+}
+rex.bind('ctrl+shift+f', 'forward_agent')
