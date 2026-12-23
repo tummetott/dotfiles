@@ -558,7 +558,7 @@ M.buff_modified = {
         end
         return ' ' .. modified_icon
     end,
-    update = { 'BufModifiedSet', 'BufEnter' }
+    update = { 'OptionSet', 'BufEnter' }
 }
 
 M.help_bufname = {
