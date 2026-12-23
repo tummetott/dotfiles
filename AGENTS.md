@@ -152,7 +152,7 @@ Adding a device with its own key requires four changes:
 
 * Add its public key to `ssh.keys`, named after the device.
 * Add the device to each profile it may access in `ssh.access`.
-* Create `private_dot_ssh/<device>.pub.tmpl` to render its public key into `~/.ssh/<device>.pub`,
+* Create `private_dot_ssh/private_<device>.pub.tmpl` to render its public key into `~/.ssh/<device>.pub`,
   following the existing templates.
 * Add `IdentityFile ~/.ssh/<device>.pub` to each ssh config block with `IdentitiesOnly yes`
   that should use the key's account.
