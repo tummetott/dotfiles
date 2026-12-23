@@ -37,6 +37,7 @@ Install dotfiles and applications (chezmoi not in PATH yet)
 - macOS: Open `Karabiner-Elements` manually and grant all required permissions in System Settings. This enables correct CAPSLOCK behaviour
 - macOS: Disable the *Ctrl* + *Space* shortcut under `System Settings` -> `Keyboard` -> `Keyboard Shortcuts` -> `Input Sources` -> `Select the previous input source`. Otherwise, macOS intercepts my `tmux` prefix mapping
 - Install language-servers with `Mason` from within Neovim
+- Device you work from directly such as laptops: Create a hardware-backed SSH key named after the device (on macOS in `Secretive`), add its public key to `ssh.keys` in `.chezmoidata.toml` and the device to the profiles in `ssh.access` it may log in to, then register it on GitHub and GitLab. `AGENTS.md` describes the full procedure
 
 ### Usage
 

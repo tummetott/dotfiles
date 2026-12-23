@@ -126,6 +126,50 @@ derive it from applicable machine capabilities in `.chezmoi.toml.tmpl`,
 and gate the consuming package or external declaration with the flag.
 Update `~/.config/chezmoi/chezmoi.toml` only when the current machine should enable it.
 
+# SSH Keys
+
+Private SSH keys live exclusively on devices the user works from directly.
+Each device has its own hardware-backed key,
+stored in a Secure Enclave, a TPM, or a security key such as a YubiKey,
+so the private key cannot be copied.
+
+Pis, VMs, and servers hold no private keys.
+They authorize selected device keys for incoming connections,
+and use SSH agent forwarding for outgoing connections that require authentication.
+
+## Access and Identity
+
+Each machine's profile in `~/.config/chezmoi/chezmoi.toml`
+determines which devices may log in and which Git identity applies.
+
+In `.chezmoidata.toml`,
+`ssh.keys` stores the devices' public keys,
+and `ssh.access` maps each profile to its authorized devices.
+
+## Adding a Device
+
+Adding a device with its own key requires four changes:
+
+* Add its public key to `ssh.keys`, named after the device.
+* Add the device to each profile it may access in `ssh.access`.
+* Create `private_dot_ssh/<device>.pub.tmpl` to render its public key into `~/.ssh/<device>.pub`,
+  following the existing templates.
+* Add `IdentityFile ~/.ssh/<device>.pub` to each ssh config block with `IdentitiesOnly yes`
+  that should use the key's account.
+  Those blocks belong to services where a device holds keys for several accounts, such as GitHub,
+  and offer only the keys they list,
+  so the service selects the correct account.
+
+The user registers the public key with the corresponding GitHub and GitLab accounts.
+
+## Multiple Accounts
+
+Each device normally has one key.
+If a device needs multiple accounts on a service
+that does not allow keys to be shared between accounts,
+such as GitHub,
+it gets an additional key named `<device>-<service>-<account>`.
+
 # Adding New Capabilities
 
 When package availability or installation details are unknown,

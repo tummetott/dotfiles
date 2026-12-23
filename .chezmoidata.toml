@@ -64,14 +64,7 @@ wireguard = false
 zellij = false
 zsh = false
 
-# Public SSH keys of the devices you log in from, named <device>, or
-# <device>-<service>-<account> for a device that needs a second account on a
-# service that allows a key on only one account, such as GitHub.
-# The private keys stay in each device's agent and never enter this repo.
-# TODO: Add the void key from Secretive on Void: here as ssh.keys.void, in
-# ssh.access.personal, as private_dot_ssh/void.pub.tmpl, and as
-# IdentityFile ~/.ssh/void.pub for github.com and github-private in the ssh
-# config.
+# Public SSH keys of the devices that hold their own private key.
 [ssh.keys]
 catch = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBNP/rTdTNmR4WS/8wHjfjznfd+Nbn/ZsC1Y5HAYMBB/VteGvJs8Bqsdjb1u/5xnhYaLLyOgrjNZ5qbdDbqdBB2HXrzHRCOHaOhwZYizcXjR6bUge28BKS0vwYVT73S+7eA== catch"
 catch-github-tummetott = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBBVOU3mQwaEfeApqvS5qBP5hrIPRE17HcL8/qJVgRnmOSRnCcJNMcXdrzu1ta/lKyPJGMXm0gaIjQ/y+legQfoDzd1ZI5wOb643+7R5llTEiV9n/ASuo5P+yph1NezGxDQ== catch-github-tummetott"
