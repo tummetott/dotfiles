@@ -152,6 +152,10 @@ cask "karabiner-elements"
 cask "kitty"
 {{- end }}
 
+{{- if .install.secretive }}
+cask "secretive"
+{{- end }}
+
 {{- if .install.sshfs }}
 tap "macos-fuse-t/homebrew-cask"
 cask "macos-fuse-t/homebrew-cask/fuse-t-sshfs", trusted: true

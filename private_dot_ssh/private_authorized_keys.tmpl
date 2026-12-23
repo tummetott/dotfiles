@@ -1,0 +1,3 @@
+{{ range index .ssh.access .platform.profile -}}
+{{ index $.ssh.keys . }}
+{{ end -}}

@@ -1,6 +1,7 @@
 # vim: set ft=toml:
 {{- $sudo := promptBoolOnce . "platform.sudo" "Enable sudo-based setup?" true }}
 {{- $gui := promptBoolOnce . "platform.gui" "Install GUI applications?" true }}
+{{- $profile := promptChoiceOnce . "platform.profile" "Which profile does this machine use?" (list "personal" "srlabs") }}
 {{- $darwin := eq .chezmoi.os "darwin" }}
 {{- $linux := eq .chezmoi.os "linux" }}
 {{- $hostname := "" }}
@@ -108,6 +109,7 @@ distro = {{ $distro | quote }}
 vm = {{ $vm }}
 sudo = {{ $sudo }}
 gui = {{ $gui }}
+profile = {{ $profile | quote }}
 {{- if $hostname }}
 hostname = {{ $hostname | quote }}
 {{- end }}
@@ -192,6 +194,9 @@ ruby = false
 rust = false
 {{- if $brew }}
 sd = false
+{{- end }}
+{{- if and $darwinBrew (not $vm) $gui }}
+secretive = true
 {{- end }}
 {{- if $brew }}
 shellcheck = false

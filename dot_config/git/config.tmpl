@@ -1,7 +1,10 @@
 # vim: set ft=gitconfig:
+{{- if not .platform.profile }}
+{{- fail "platform.profile is unset: run chezmoi init, or set it in ~/.config/chezmoi/chezmoi.toml" }}
+{{- end }}
 
 [include]
-{{- if has .chezmoi.hostname (list "Catch" "big-fuzz" "fuzzy-bear") }}
+{{- if eq .platform.profile "srlabs" }}
     path = ~/.config/git/config-srlabs
 [includeIf "hasconfig:remote.*.url:git@github.com:*/**"]
     path = ~/.config/git/config-srlabs-gh

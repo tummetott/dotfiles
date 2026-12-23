@@ -9,6 +9,7 @@ snap = false
 fontsize = 17.0
 nerdfonts = false
 hostname = ""
+profile = ""
 
 [xdg]
 config_home = ""
@@ -48,6 +49,7 @@ ripgrep = false
 ruby = false
 rust = false
 sd = false
+secretive = false
 shellcheck = false
 sshfs = false
 starship = false
@@ -61,3 +63,21 @@ wget = false
 wireguard = false
 zellij = false
 zsh = false
+
+# Public keys of the devices that log in elsewhere, one per device and
+# service account. The private keys never leave their devices.
+# TODO: Add the void key from Secretive on Void: here as ssh.keys.void, in
+# ssh.access.personal, as private_dot_ssh/void.pub.tmpl, and as
+# IdentityFile ~/.ssh/void.pub for github.com and github-private in the ssh
+# config.
+# TODO: Remove the legacy keys once every device uses its own key.
+[ssh.keys]
+catch = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBNP/rTdTNmR4WS/8wHjfjznfd+Nbn/ZsC1Y5HAYMBB/VteGvJs8Bqsdjb1u/5xnhYaLLyOgrjNZ5qbdDbqdBB2HXrzHRCOHaOhwZYizcXjR6bUge28BKS0vwYVT73S+7eA== catch"
+catch-github-tummetott = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBBVOU3mQwaEfeApqvS5qBP5hrIPRE17HcL8/qJVgRnmOSRnCcJNMcXdrzu1ta/lKyPJGMXm0gaIjQ/y+legQfoDzd1ZI5wOb643+7R5llTEiV9n/ASuo5P+yph1NezGxDQ== catch-github-tummetott"
+legacy-master = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHyXxUmRfhsthYG7DukiIAcPCCIBTWXhkWt/BN5iXMp5 master_key"
+legacy-srlabs = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHa3fAPhJ8KwhQ59jRZ6F8Yl4udv59tmNFz9fBqhG6zw jonas@srlabs"
+
+# The devices whose keys may log in to a machine of each profile.
+[ssh.access]
+personal = ["catch", "legacy-master"]
+srlabs = ["catch", "legacy-srlabs"]

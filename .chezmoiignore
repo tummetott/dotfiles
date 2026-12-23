@@ -33,13 +33,18 @@ Library/
 .config/snap
 {{ end }}
 
-{{ if ne .platform.distro "pi" }}
+# A machine without a profile keeps its existing authorized_keys, because
+# generating one without knowing who may log in could lock everyone out.
+{{ if not .platform.profile }}
 .ssh/authorized_keys
+{{ end }}
+
+{{ if ne .platform.profile "srlabs" }}
+.config/git/config-srlabs
 {{ end }}
 
 {{ if not (has .chezmoi.hostname (list "Catch" "big-fuzz" "fuzzy-bear")) }}
 .ssh/id_ed25519_srlabs.pub
-.config/git/config-srlabs
 {{ end }}
 
 {{ if ne .chezmoi.hostname "Catch" }}
