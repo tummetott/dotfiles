@@ -144,7 +144,7 @@ fi
 
 # Auto-start Zellij only if installed, not in SSH, tmux or Rex
 if (( $+commands[zellij] )) \
-    && [[ -z $SSH_TTY && -z $TMUX && -z $REX_SESSION ]]; then
+    && [[ -z $SSH_TTY && -z $TMUX && -z $REX_BLOCK ]]; then
     eval "$(zellij setup --generate-auto-start zsh)"
 fi
 
