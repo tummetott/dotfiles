@@ -143,8 +143,8 @@ end
 
 -- When connected to a remote server over SSH, use OSC 52 to copy text from
 -- Neovim on the remote side into the clipboard of the local machine running the
--- terminal
-if vim.env.SSH_TTY ~= nil then
+-- terminal. Rex panes on Linux count as remote, because Rex has no Linux client.
+if vim.env.SSH_TTY ~= nil or (vim.env.REX_BLOCK ~= nil and vim.fn.has('linux') == 1) then
     vim.g.clipboard = {
         name = 'OSC 52',
         -- Use OSC 52 for copy
