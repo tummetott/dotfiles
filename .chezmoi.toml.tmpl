@@ -1,9 +1,16 @@
 # vim: set ft=toml:
-{{- $sudo := promptBoolOnce . "platform.sudo" "Enable sudo-based setup?" true }}
-{{- $gui := promptBoolOnce . "platform.gui" "Install GUI applications?" true }}
-{{- $profile := promptChoiceOnce . "platform.profile" "Which profile does this machine use?" (list "personal" "srlabs") }}
 {{- $darwin := eq .chezmoi.os "darwin" }}
 {{- $linux := eq .chezmoi.os "linux" }}
+{{- $sudo := promptBoolOnce . "platform.sudo" "May the setup use sudo on this machine?" true }}
+{{- $headless := false }}
+{{- $ssh := false }}
+{{- if $linux }}
+    {{- $headless = promptBoolOnce . "platform.headless" "Will you use this machine headless only?" false }}
+    {{- if $sudo }}
+        {{- $ssh = promptBoolOnce . "platform.ssh" "Enable the SSH server on this machine?" $headless }}
+    {{- end }}
+{{- end }}
+{{- $profile := promptChoiceOnce . "platform.profile" "Which profile does this machine use?" (list "personal" "srlabs") }}
 {{- $hostname := "" }}
 {{- if $sudo }}
     {{- $hostname = promptStringOnce . "platform.hostname" "Computer name (leave blank to skip renaming)" "" }}
@@ -104,7 +111,8 @@ log_file = "{{ .chezmoi.homeDir }}/.local/state/chezmoi/bootstrap.log"
 distro = {{ $distro | quote }}
 vm = {{ $vm }}
 sudo = {{ $sudo }}
-gui = {{ $gui }}
+headless = {{ $headless }}
+ssh = {{ $ssh }}
 profile = {{ $profile | quote }}
 {{- if $hostname }}
 hostname = {{ $hostname | quote }}
@@ -128,7 +136,7 @@ zellij = true
 zsh = true
 
 # Everything else, only available through specific package managers
-{{- if and $gui (not $darwinVm) (or $darwinBrew $snap) }}
+{{- if or (and $darwinBrew (not $vm)) (and $snap (not $headless)) }}
 alacritty = false
 {{- end }}
 {{- if $brew }}
@@ -149,21 +157,21 @@ codex = false
 {{- if $brew }}
 crush = false
 {{- end }}
-{{- if and $darwinBrew $gui }}
+{{- if $darwinBrew }}
 docker = false
 {{- end }}
-{{- if and $gui (or $darwinBrew $snap) }}
+{{- if or $darwinBrew (and $snap (not $headless)) }}
 ghostty = true
 {{- end }}
 go = false
 iproute2 = false
-{{- if and $darwinBrew $gui }}
+{{- if $darwinBrew }}
 iterm2 = false
 {{- end }}
-{{- if and $darwinBrew (not $vm) $gui }}
+{{- if and $darwinBrew (not $vm) }}
 karabiner = true
 {{- end }}
-{{- if and $darwinBrew $gui }}
+{{- if $darwinBrew }}
 kitty = false
 {{- end }}
 {{- if $brew }}
@@ -194,7 +202,7 @@ rust = false
 {{- if $brew }}
 sd = false
 {{- end }}
-{{- if and $darwinBrew (not $vm) $gui }}
+{{- if and $darwinBrew (not $vm) }}
 secretive = true
 {{- end }}
 {{- if $brew }}
@@ -215,12 +223,12 @@ tree = false
 {{- if $brew }}
 uv = false
 {{- end }}
-{{- if and $gui (not $darwinVm) $darwinBrew }}
+{{- if and $darwinBrew (not $vm) }}
 wezterm = false
 {{- end }}
 {{- if $brew }}
 wget = false
 {{- end }}
-{{- if or $linux (and $darwinBrew $gui) }}
+{{- if or $linux $darwinBrew }}
 wireguard = false
 {{- end }}

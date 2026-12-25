@@ -17,6 +17,19 @@ if has zsh && ! echo "$SHELL" | grep -q 'zsh'; then
 fi
 {{ end }}
 
+{{ if .platform.ssh }}
+# Debian names the unit ssh, other distributions name it sshd.
+if systemctl cat ssh.service >/dev/null 2>&1; then
+    info 'Enable the SSH server'
+    log sudo systemctl enable --now ssh
+elif systemctl cat sshd.service >/dev/null 2>&1; then
+    info 'Enable the SSH server'
+    log sudo systemctl enable --now sshd
+else
+    warn 'Could not enable the SSH server. No OpenSSH server installed'
+fi
+{{ end }}
+
 {{ if not .platform.brew }}
 {{ if .install.tinty }}
 if has tinty && [ ! -f "$XDG_DATA_HOME/tinted-theming/tinty/artifacts/current_scheme" ]; then
@@ -34,13 +47,7 @@ fi
 {{ end }}
 {{ end }}
 
-{{ if eq .chezmoi.hostname "Catch" -}}
 info 'Change dotfile repository from HTTPS to SSH'
-git -C "$HOME/.local/share/chezmoi" remote set-url origin git@github.com-private:tummetott/dotfiles.git
-{{ end -}}
-{{ if or (eq .chezmoi.hostname "Void") (eq .chezmoi.hostname "big-fuzz") (eq .chezmoi.hostname "fuzzy-bear") -}}
-info 'Change dotfile repository from HTTPS to SSH'
-git -C "$HOME/.local/share/chezmoi" remote set-url origin git@github.com:tummetott/dotfiles.git
-{{ end -}}
+git -C "$HOME/.local/share/chezmoi" remote set-url origin git@github-private:tummetott/dotfiles.git
 
 compl 'Installation successful. You should reboot now!'

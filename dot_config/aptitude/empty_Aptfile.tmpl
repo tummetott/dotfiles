@@ -8,7 +8,7 @@ git
 procps
 {{- end }}
 
-{{- if .platform.gui }}
+{{- if not .platform.headless }}
 gnome-tweaks
 {{- end }}
 
@@ -27,7 +27,7 @@ wireguard
 {{ if .install.neovim }}
 build-essential
 
-{{- if .platform.gui }}
+{{- if not .platform.headless }}
 # For X11
 xclip
 
@@ -36,8 +36,12 @@ wl-clipboard
 {{- end }}
 {{- end }}
 
-{{- if and .platform.vm .platform.gui }}
+{{- if and .platform.vm (not .platform.headless) }}
 spice-vdagent
+{{- end }}
+
+{{- if .platform.ssh }}
+openssh-server
 {{- end }}
 
 {{- if .install.zsh }}

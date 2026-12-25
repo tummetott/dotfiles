@@ -2,7 +2,8 @@
 distro = ""
 vm = false
 sudo = false
-gui = false
+headless = false
+ssh = false
 apt = false
 brew = false
 snap = false

@@ -111,7 +111,7 @@
     refreshPeriod = '168h'
     {{ end }}
 
-    {{ if and .platform.gui .platform.nerdfonts }}
+    {{ if and (not .platform.headless) .platform.nerdfonts }}
     {{ $fontDir := ".local/share/fonts" }}
     {{ if eq .chezmoi.os "darwin" }}{{ $fontDir = "Library/Fonts" }}{{ end }}
 

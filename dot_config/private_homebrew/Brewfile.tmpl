@@ -104,7 +104,7 @@ brew "wget"
 brew "zellij"
 {{- end }}
 
-{{- if and .platform.gui .platform.nerdfonts }}
+{{- if and (not .platform.headless) .platform.nerdfonts }}
 cask "font-fira-code-nerd-font"
 cask "font-meslo-lg-nerd-font"
 {{- end }}
