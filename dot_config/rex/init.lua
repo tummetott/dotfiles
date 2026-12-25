@@ -122,14 +122,26 @@ local function exists(path)
     return os.rename(path, path) ~= nil
 end
 
--- Forward the local SSH agent to the focused remote session.
--- Each press restarts the forward.
+-- The running agent forwards, by session. Every rex -S call opens a new SSH
+-- connection, which the agent has to sign, so the forwards are tracked here
+-- and stopped locally.
+local agent_forwards = {}
+
+-- Toggle forwarding the local SSH agent to the focused remote session.
 rex.action{
     name = 'forward_agent',
-    title = 'Forward SSH Agent',
+    title = 'Toggle SSH Agent Forwarding',
     run = function(ctx)
         if not ctx.server then
             error('The focused session runs on this Mac, so there is no remote host to forward the agent to.', 0)
+        end
+
+        -- rex forward ssh-agent stops cleanly on an interrupt, as with ctrl+c.
+        local running = agent_forwards[ctx.session_id]
+        if running and running:running() then
+            running:kill('SIGINT')
+            agent_forwards[ctx.session_id] = nil
+            return
         end
 
         -- Resolve the CLI from REX_APP because the server has a minimal PATH.
@@ -146,13 +158,14 @@ rex.action{
             error('No SSH agent is running: start Secretive, or set SSH_AUTH_SOCK.', 0)
         end
 
-        local h, err = rex.exec.start(
+        local started, start_err = rex.exec.start(
             { cli, '-S', ctx.server, 'forward', 'ssh-agent', '--agent', agent, '-s', ctx.session_id },
             { detach = true }
         )
-        if not h then
-            error('rex forward could not start: ' .. tostring(err), 0)
+        if not started then
+            error('rex forward could not start: ' .. tostring(start_err), 0)
         end
+        agent_forwards[ctx.session_id] = started
     end,
 }
 rex.bind('ctrl+shift+f', 'forward_agent')
