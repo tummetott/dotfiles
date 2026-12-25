@@ -92,7 +92,7 @@ rex.bind('ctrl+shift+a', function()
             flavor = 'com.superlogical.terminal.shell',
             options = {
                 cwd = os.getenv('HOME'),
-                command = { 'sh', '-c', 'chezmoi apply && rex config reload || read -r' },
+                command = { 'zsh', '-c', 'chezmoi apply && rex config reload || read -r' },
             },
         },
     }
