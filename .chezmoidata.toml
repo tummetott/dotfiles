@@ -45,6 +45,7 @@ node = false
 nushell = false
 pi = false
 python = false
+rex = false
 ripgrep = false
 ruby = false
 rust = false

@@ -152,6 +152,10 @@ cask "karabiner-elements"
 cask "kitty"
 {{- end }}
 
+{{- if .install.rex }}
+cask "rex-app"
+{{- end }}
+
 {{- if .install.secretive }}
 cask "secretive"
 {{- end }}

@@ -1,0 +1,33 @@
+{{- if and .install.rex (eq .chezmoi.os "linux") -}}
+{{- $rex := joinPath .chezmoi.homeDir ".local/bin/rex" -}}
+#!/usr/bin/env bash
+# vim: set ft=bash:
+
+# Reruns whenever this installed version changes:
+# {{ if stat $rex }}{{ output $rex "version" | trim | replace "\n" ", " }}{{ end }}
+
+source ~/.local/share/chezmoi/.script-helper
+set -euo pipefail
+trap on_error ERR
+
+rex="$HOME/.local/bin/rex"
+
+if [ ! -d /run/systemd/system ]; then
+    warn 'Could not set up the Rex server (systemd is not running)'
+    exit 0
+fi
+
+# Brings the systemd units, the socket and lingering in line with what the
+# installed version expects. This is a no-op when nothing changed.
+info 'Setting up the Rex server'
+log "$rex" server install
+
+# A running server keeps executing the binary it started with. Restarting it
+# ends the programs in its sessions, so the restart is left to the user.
+running=$("$rex" server status --autostart=false 2>/dev/null | sed -n 's/^version: //p' || true)
+installed=$("$rex" version | sed -n '1s/^rex //p')
+if [ -n "$running" ] && [ "$running" != "$installed" ]; then
+    warn "Rex $installed is installed, but the running server still uses $running."
+    warn 'Restart it to switch, which ends running programs: systemctl --user restart rex'
+fi
+{{- end }}

@@ -34,6 +34,8 @@
 {{- $darwinVm := and $vm $darwin }}
 {{- $linuxVm := and $vm $linux }}
 
+{{- $arch64 := has .chezmoi.arch (list "amd64" "arm64") }}
+
 {{- $apt := and
     $sudo
     $linux
@@ -50,13 +52,7 @@
             $sudo
             (or
                 $darwin
-                (and
-                    $linux
-                    (or
-                        (eq .chezmoi.arch "amd64")
-                        (eq .chezmoi.arch "arm64")
-                    )
-                )
+                (and $linux $arch64)
             )
         )
     )
@@ -190,6 +186,9 @@ nushell = false
 pi = false
 {{- end }}
 python = false
+{{- if or $darwinBrew (and $linux $arch64) }}
+rex = true
+{{- end }}
 ruby = false
 rust = false
 {{- if $brew }}

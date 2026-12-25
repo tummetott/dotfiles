@@ -129,6 +129,16 @@
     {{ end }}
 {{ end }}
 
+# Homebrew packages Rex for macOS only.
+{{ if and .install.rex (eq .chezmoi.os "linux") }}
+['.local/bin/rex']
+type = 'archive-file'
+url = 'https://blob.superlogical.com/download/rex/stable/latest/rex-linux-{{ .chezmoi.arch }}.tar.gz'
+path = 'rex'
+executable = true
+refreshPeriod = '168h'
+{{ end }}
+
 {{ if .install.zsh }}
 ['.local/share/zsh/oh-my-zsh']
 type = 'git-repo'
