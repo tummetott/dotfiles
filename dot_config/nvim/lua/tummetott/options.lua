@@ -174,5 +174,7 @@ vim.g.loaded_node_provider = 0
 -- Experimental ui2 renderning
 require('vim._core.ui2').enable {
     enable = true,
-    msg = { targets = 'cmd' },
+    msg = { targets = 'msg' },
 }
+-- Messages in the message window disappear after this many milliseconds
+vim.opt.messagesopt:append('timeout:4000')

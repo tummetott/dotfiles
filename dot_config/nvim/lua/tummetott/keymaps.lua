@@ -177,14 +177,6 @@ local maps = {
         opts = { desc = 'Clear Search Highlights and Close Floats' }
     },
     {
-        mode = { 'n', 't', 'x' },
-        lhs = '<c-bs>',
-        rhs = function()
-            vim.cmd('echo ""')
-        end,
-        opts = { desc = 'Clear Cmdline' }
-    },
-    {
         mode = 'n',
         lhs = 'gQ',
         rhs = '<NOP>', -- Disable ex mode
