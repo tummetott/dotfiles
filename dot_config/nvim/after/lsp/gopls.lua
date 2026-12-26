@@ -1,5 +1,5 @@
--- Go templates get their highlighting from treesitter. Semantic tokens from
--- gopls would cover them in a single color.
+-- The lspconfig default also attaches gopls to gotmpl. This list leaves gotmpl
+-- out, so treesitter alone highlights Go templates.
 return {
     filetypes = { 'go', 'gomod', 'gowork' },
 }
