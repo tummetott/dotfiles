@@ -558,7 +558,13 @@ M.buff_modified = {
         end
         return ' ' .. modified_icon
     end,
-    update = { 'OptionSet', 'BufEnter' }
+    update = {
+        'TextChanged',
+        'TextChangedI',
+        'BufWritePost',
+        'OptionSet',
+        'BufEnter',
+    },
 }
 
 M.help_bufname = {
