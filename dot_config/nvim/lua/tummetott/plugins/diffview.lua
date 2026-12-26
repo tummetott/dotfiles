@@ -1,6 +1,5 @@
 return {
-    'tummetott/diffview-plus.nvim',
-    branch = 'feat/diff-buf-ctx',
+    'dlyongemallo/diffview-plus.nvim',
     enabled = true,
     init = function()
         require('which-key').add {

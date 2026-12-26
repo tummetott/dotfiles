@@ -1,9 +1,8 @@
 local agent = require 'tummetott.utils.agent'
 
 return {
-    'tummetott/sidekick.nvim',
+    'folke/sidekick.nvim',
     enabled = true,
-    branch = 'feat/zellij-external-panes',
     event = 'VeryLazy',
     init = function()
         require('which-key').add {
@@ -20,11 +19,9 @@ return {
             enabled = false,
         },
         cli = {
-            -- Enable this to run agents in zellij tabs
             mux = {
                 enabled = false,
                 backend = 'zellij',
-                create = 'window',
             },
             tools = {
                 cline = {
