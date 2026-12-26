@@ -55,6 +55,9 @@ Package installation is split by mechanism:
 
 Application configuration lives in the corresponding chezmoi source path.
 For example, `dot_config/nvim/` produces configuration under `~/.config/nvim/`.
+Before changing anything under `dot_config/nvim/`,
+read `dot_config/nvim/AGENTS.md`,
+which holds the conventions for the Neovim configuration.
 
 Shell initialization, aliases, environment setup, and completions
 live with the existing shell configuration in the source state
