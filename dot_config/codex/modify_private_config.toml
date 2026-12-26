@@ -1,0 +1,24 @@
+{{- /* vim: set ft=gotmpl: */ -}}
+{{- /* chezmoi:modify-template */ -}}
+
+{{- /* Codex writes runtime state to this file as well, such as the model, project
+trust and one-time flags. Only the keys set here are managed, everything else
+is kept as it is. */ -}}
+{{- $config := dict -}}
+{{- if .chezmoi.stdin | trim -}}
+{{-   $config = .chezmoi.stdin | fromToml -}}
+{{- end -}}
+
+{{- /* OpenRouter is not a built-in provider. Start with: codex -p openrouter */ -}}
+{{- $config = setValueAtPath "model_providers.openrouter" (dict
+    "name" "OpenRouter"
+    "base_url" "https://openrouter.ai/api/v1"
+    "env_key" "OPENROUTER_API_KEY") $config -}}
+{{- $config = setValueAtPath "profiles.openrouter.model_provider" "openrouter" $config -}}
+
+{{- /* Agents run in Neovim terminal buffers, which need the transcript in the
+normal scrollback to read and navigate it in normal mode. */ -}}
+{{- $config = setValueAtPath "tui.fullscreen_transcript" false $config -}}
+{{- $config = setValueAtPath "tui.vim_mode_default" true $config -}}
+
+{{ $config | toToml -}}

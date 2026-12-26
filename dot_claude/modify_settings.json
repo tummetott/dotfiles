@@ -1,0 +1,20 @@
+{{- /* vim: set ft=gotmpl: */ -}}
+{{- /* chezmoi:modify-template */ -}}
+
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin | trim -}}
+{{-   $settings = .chezmoi.stdin | fromJson -}}
+{{- end -}}
+
+{{- $settings = setValueAtPath "theme" "custom:tinted" $settings -}}
+
+{{- /* Agents run in Neovim terminal buffers, which need the transcript in the
+normal scrollback to read and navigate it in normal mode. */ -}}
+{{- $settings = setValueAtPath "tui" "default" $settings -}}
+
+{{- /* Homebrew updates Claude Code. Turning off its own updater also stops the
+automatic plugin marketplace updates, whose SSH fetches each need a touch id
+confirmation. */ -}}
+{{- $settings = setValueAtPath "env.DISABLE_AUTOUPDATER" "1" $settings -}}
+
+{{ $settings | toPrettyJson "  " -}}

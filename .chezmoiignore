@@ -2,8 +2,7 @@
 AGENTS.md
 .config/nvim/AGENTS.md
 
-# These agent configs mix managed settings with runtime session state.
-.config/codex/config.toml
+# This agent config mixes managed settings with runtime session state.
 .pi/agent/settings.json
 
 {{ if ne .chezmoi.os "darwin" }}
