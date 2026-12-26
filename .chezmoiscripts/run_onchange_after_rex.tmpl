@@ -9,8 +9,15 @@
 source ~/.local/share/chezmoi/.script-helper
 set -euo pipefail
 trap on_error ERR
+# Provides CODEX_HOME and the Homebrew PATH, where the agents live.
+source ~/.config/shell/env
 
 rex="$HOME/.local/bin/rex"
+
+# Installs the Rex skill and session hooks into the coding agents found, and
+# updates what an older version installed.
+info 'Setting up Rex for coding agents'
+log "$rex" skill setup
 
 if [ ! -d /run/systemd/system ]; then
     warn 'Could not set up the Rex server (systemd is not running)'
