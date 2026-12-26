@@ -2,9 +2,6 @@
 AGENTS.md
 .config/nvim/AGENTS.md
 
-# This agent config mixes managed settings with runtime session state.
-.pi/agent/settings.json
-
 {{ if ne .chezmoi.os "darwin" }}
 Library/
 .config/karabiner

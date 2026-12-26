@@ -1,0 +1,16 @@
+{{- /* vim: set ft=gotmpl: */ -}}
+{{- /* chezmoi:modify-template */ -}}
+
+{{- /* Pi stores runtime state in this file, such as the default model, the
+thinking level and the models for cycling. This template sets only the keys
+below and keeps the rest of the file unchanged. */ -}}
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin | trim -}}
+{{-   $settings = .chezmoi.stdin | fromJson -}}
+{{- end -}}
+
+{{- $settings = setValueAtPath "theme" "dark" $settings -}}
+{{- $settings = setValueAtPath "enableInstallTelemetry" false $settings -}}
+{{- $settings = setValueAtPath "defaultProjectTrust" "always" $settings -}}
+
+{{ $settings | toPrettyJson "  " -}}
