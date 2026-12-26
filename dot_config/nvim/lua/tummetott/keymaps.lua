@@ -163,18 +163,19 @@ local maps = {
     },
     {
         mode = 'n',
-        lhs = '<esc>',
+        lhs = '<c-bs>',
         rhs = function()
-            -- Disable highlights temporarily (until next search)
-            vim.cmd('nohlsearch')
+            -- The CTRL-L default: clears search highlighting and multicursors,
+            -- updates diffs and redraws. <C-l> is mapped to window navigation.
+            vim.cmd('nohlsearch | diffupdate | normal! \12')
+            vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
             -- Clear pending highlights
             vim.lsp.buf.clear_references()
             pcall(function() require('pathnav.highlight').clear() end)
             -- Close attached floats
-            local win = vim.api.nvim_get_current_win()
-            utils.close_attached_floats(win)
+            utils.close_attached_floats(vim.api.nvim_get_current_win())
         end,
-        opts = { desc = 'Clear Search Highlights and Close Floats' }
+        opts = { desc = 'Clear Highlights, Cursors and Floats' }
     },
     {
         mode = 'n',
@@ -253,12 +254,6 @@ local maps = {
         lhs = 'gn',
         rhs = '<esc>ngn',
         opts = { desc = 'Search Forwards and Select' }
-    },
-    {
-        mode = 'x',
-        lhs = 'Q',
-        rhs = ':norm Q<CR>',
-        opts = { desc = 'Repeat Macro on Each Line' }
     },
     {
         mode = 'n',
@@ -361,18 +356,6 @@ local maps = {
         end,
         opts = { desc = 'File Path' }
     },
-    {
-        mode = 'n',
-        lhs = '<leader>yb',
-        rhs = function()
-            local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-            vim.fn.setreg('+', lines, 'V')
-            vim.hl.range(0, vim.api.nvim_create_namespace('YankBuffer'),
-                'YankyYanked', { 0, 0 }, { #lines - 1, 0 },
-                { regtype = 'V', timeout = 200 })
-        end,
-        opts = { desc = 'Buffer Content' }
-    }
 }
 
 for _, m in ipairs(maps) do

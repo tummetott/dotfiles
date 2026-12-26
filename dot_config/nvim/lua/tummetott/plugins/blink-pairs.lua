@@ -32,7 +32,7 @@ return {
         },
         highlights = {
             enabled = true,
-            -- needs the plugin's vim._extui integration, absent in nvim 0.12
+            -- The plugin looks for the ui2 cmdline under its old module name `vim._extui`
             cmdline = false,
             -- Swap in the commented groups to enable rainbow
             groups = {

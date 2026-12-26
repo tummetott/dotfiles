@@ -74,7 +74,7 @@ table.insert(M, {
                 -- (e.g. diffview's internal BufReadPost re-emission),
                 -- clobbering that back to treesitter's own per-side folds.
                 if vim.treesitter.query.get(parser_name, 'folds') and not vim.wo.diff then
-                    vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+                    vim.wo[0][0].foldexpr = vim.treesitter.foldexpr
                     vim.wo[0][0].foldmethod = 'expr'
                 end
             end,

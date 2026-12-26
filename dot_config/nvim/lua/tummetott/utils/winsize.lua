@@ -11,12 +11,12 @@ local axes = {
     row = {
         size = 'width',
         get = vim.api.nvim_win_get_width,
-        set = vim.api.nvim_win_set_width,
+        set = function(win, width) vim.api.nvim_win_resize(win, width, -1) end,
     },
     col = {
         size = 'height',
         get = vim.api.nvim_win_get_height,
-        set = vim.api.nvim_win_set_height,
+        set = function(win, height) vim.api.nvim_win_resize(win, -1, height) end,
     },
 }
 
