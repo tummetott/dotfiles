@@ -8,6 +8,11 @@ return {
     priority = 1000,
     lazy = false,
     init = function()
+        -- Rex renders images with libghostty, but snacks only recognizes
+        -- terminals by name and doesn't know Rex.
+        if vim.env.REX_BLOCK then
+            vim.env.SNACKS_GHOSTTY = 'true'
+        end
         require('which-key').add {
             {
                 '<leader>f',
