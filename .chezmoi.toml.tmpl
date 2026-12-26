@@ -178,9 +178,6 @@ lf = false
 mdk4 = false
 {{- end }}
 {{- if $brew }}
-ninja = false
-{{- end }}
-{{- if $brew }}
 nmap = false
 {{- end }}
 node = false
@@ -222,9 +219,6 @@ uv = false
 {{- end }}
 {{- if and $darwinBrew (not $vm) }}
 wezterm = false
-{{- end }}
-{{- if $brew }}
-wget = false
 {{- end }}
 {{- if or $linux $darwinBrew }}
 wireguard = false

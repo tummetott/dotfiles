@@ -39,10 +39,6 @@ brew "tree-sitter-cli"
 brew "neovim", postinstall: "${HOMEBREW_PREFIX}/bin/nvim --headless -c 'Lazy! sync' -c 'qa' >> {{ .xdg.log_file }} 2>&1"
 {{- end }}
 
-{{- if .install.ninja }}
-brew "ninja"
-{{- end }}
-
 {{- if .install.nmap }}
 brew "nmap"
 {{- end }}
@@ -94,10 +90,6 @@ brew "tree"
 
 {{- if .install.uv }}
 brew "uv"
-{{- end }}
-
-{{- if .install.wget }}
-brew "wget"
 {{- end }}
 
 {{- if .install.zellij }}
