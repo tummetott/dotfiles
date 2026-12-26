@@ -136,9 +136,6 @@ zellij = true
 zsh = true
 
 # Everything else, only available through specific package managers
-{{- if or (and $darwinBrew (not $vm)) (and $snap (not $headless)) }}
-alacritty = false
-{{- end }}
 {{- if $brew }}
 bat = false
 {{- end }}

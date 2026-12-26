@@ -20,7 +20,6 @@ cache_home = ""
 log_file = ""
 
 [install]
-alacritty = false
 bat = false
 bottom = false
 claude = false

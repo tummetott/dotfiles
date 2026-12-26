@@ -19,6 +19,6 @@
 --glob=!.DS_Store
 --glob=!._*
 
-# Set colours. The 256 colours are defined by alacritty
+# Set colours. The 256 colours are defined by the terminal theme
 --colors=path:fg:cyan
 --colors=line:fg:yellow

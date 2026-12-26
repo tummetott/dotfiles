@@ -58,7 +58,6 @@ chezmoi apply
 
 | Terminal   | macOS (bare metal) | macOS (VM)          | Linux (bare metal) | Linux (VM)                  |
 | ---------- | ------------------- | -------------------- | ------------------- | ----------------------------- |
-| Alacritty  | Yes                 | No (OpenGL error)      | Yes      | Yes         |
 | Ghostty    | Yes                 | Yes                   | Yes      | Yes |
 | WezTerm    | Yes                 | No (OpenGL error) | N/A [^1] | N/A [^1] |
 | Kitty      | Yes                 | No (OpenGL error)     | N/A [^1] | N/A [^1] |
