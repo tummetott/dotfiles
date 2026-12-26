@@ -167,3 +167,22 @@ autocmd('CmdwinEnter', {
     end,
     desc = 'Disable linenumbers in command windows',
 })
+
+-- Neovim's terminal has no support for the Program Status Protocol (OSC 7501),
+-- which coding agents use to report their status. In host terminals that
+-- support it, answer the support query and pass the reports through.
+-- https://github.com/neovim/neovim/issues/42276
+if vim.env.REX_BLOCK or vim.env.TERM_PROGRAM == 'ghostty' then
+    autocmd('TermRequest', {
+        group = group,
+        callback = function(ev)
+            local seq = ev.data.sequence
+            if seq == '\027]7501;?' then
+                vim.api.nvim_chan_send(vim.bo[ev.buf].channel, '\027]7501;?\027\\')
+            elseif seq:find('^\027%]7501;') then
+                vim.api.nvim_ui_send(seq .. ev.data.terminator)
+            end
+        end,
+        desc = 'Pass the Program Status Protocol through to the host terminal',
+    })
+end
