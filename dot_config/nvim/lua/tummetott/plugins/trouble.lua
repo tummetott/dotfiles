@@ -1,6 +1,6 @@
 return {
     'tummetott/trouble.nvim',
-    branch = 'fix/restore-cursor-position',
+    branch = 'trouble-fixes',
     enabled = true,
     opts = {
         auto_close = true,    -- auto close when there are no items
