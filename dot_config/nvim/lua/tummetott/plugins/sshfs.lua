@@ -34,7 +34,7 @@ return {
                         return not vim.tbl_contains({
                             '*',
                             'github.com',
-                            'github-private',
+                            'github-tummetott',
                             'ssh.gitlab.srlabs.de',
                         }, item.name)
                     end,

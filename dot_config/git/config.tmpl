@@ -19,7 +19,7 @@
 [includeIf "hasconfig:remote.*.url:https://github.com/[tT]ummetott/**"]
     path = ~/.config/git/config-tummetott
 
-[url "git@github-private:tummetott/"]
+[url "git@github-tummetott:tummetott/"]
     insteadOf = git@github.com:tummetott/
     insteadOf = git@github.com:Tummetott/
     pushInsteadOf = https://github.com/tummetott/
@@ -29,8 +29,8 @@
 # To update the author of the latest commit after switching:
 # git commit --amend --no-edit --reset-author
 [alias]
-    use-private = "!git config --local include.path ~/.config/git/config-tummetott"
-    use-work = "!git config --local include.path ~/.config/git/config-srlabs"
+    use-tummetott = "!git config --local include.path ~/.config/git/config-tummetott"
+    use-srlabs = "!git config --local include.path ~/.config/git/config-srlabs"
 
 [pull]
     rebase = false
