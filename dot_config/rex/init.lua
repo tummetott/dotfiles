@@ -23,6 +23,8 @@ rex.bind('ctrl+shift+r', 'client.tab.rename')
 rex.bind('ctrl+shift+z', 'pane.zoom')
 rex.bind('ctrl+shift+[', 'client.prompt.previous')
 rex.bind('ctrl+shift+]', 'client.prompt.next')
+rex.bind('ctrl+shift+d', 'client.host.disconnect')
+rex.bind('ctrl+shift+c', 'client.host.connect')
 for i = 1, 9 do
     rex.bind('ctrl+shift+' .. i, 'client.tab.goto', { index = i })
 end
