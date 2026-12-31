@@ -52,36 +52,51 @@ rex.bind('move/enter', 'client.mode.exit')
 rex.bind('move/esc', 'client.mode.exit')
 rex.bind('move/ctrl+c', 'client.mode.exit')
 
--- Toggles a floating terminal over the active tab. The terminal is found by
--- its label, and hiding it minimizes it.
-rex.bind('ctrl+shift+enter', function()
-    local view = rex.session.view{}
-    local window, scratch
-    for _, w in ipairs(view.windows) do
-        if w.window_id == view.active_window_id then window = w end
-    end
-    for _, layer in ipairs(window.layers) do
-        if layer.kind == 'floating' and layer.blocks[1].label == 'scratch' then scratch = layer end
-    end
+-- One key brings up a terminal over whatever is in front. In Rex, it toggles
+-- a scratch terminal that floats over the active tab, one per tab. Outside
+-- Rex, Karabiner turns it into the quick terminal shortcut, which opens one
+-- global quick terminal over any app.
+rex.action{
+    name = 'scratch',
+    title = 'Toggle Scratch Terminal',
+    run = function()
+        local view = rex.session.view{}
+        -- The quick terminal is the scratch terminal outside Rex, so the key
+        -- closes it instead of opening a second terminal on top.
+        if view.label == 'quick-terminal' then
+            rex.client.queue('client.quick_terminal.toggle')
+            return
+        end
 
-    if not scratch then
-        local process = rex.block.call('com.superlogical.terminal', 'process', { block_id = window.focused_block_id })
-        rex.session.new_layer{
-            bounds = { 0.1, 0.1, 0.8, 0.8 },
-            focus = true,
-            layout = { block = {
-                flavor = 'com.superlogical.terminal.shell',
-                label = 'scratch',
-                options = { cwd = process.foreground.cwd },
-            } },
-        }
-    elseif scratch.state == 'minimized' then
-        rex.session.set_layer_state{ layer_id = scratch.layer_id, state = 'normal', focus = true }
-    else
-        rex.session.set_layer_state{ layer_id = scratch.layer_id, state = 'minimized' }
-    end
-    return true
-end)
+        local window, scratch
+        for _, w in ipairs(view.windows) do
+            if w.window_id == view.active_window_id then window = w end
+        end
+        -- The scratch terminal is the floating layer labeled scratch.
+        for _, layer in ipairs(window.layers) do
+            if layer.kind == 'floating' and layer.blocks[1].label == 'scratch' then scratch = layer end
+        end
+
+        if not scratch then
+            local process = rex.block.call('com.superlogical.terminal', 'process', { block_id = window.focused_block_id })
+            rex.session.new_layer{
+                bounds = { 0.1, 0.1, 0.8, 0.8 },
+                focus = true,
+                layout = { block = {
+                    flavor = 'com.superlogical.terminal.shell',
+                    label = 'scratch',
+                    options = { cwd = process.foreground.cwd },
+                } },
+            }
+        elseif scratch.state == 'minimized' then
+            rex.session.set_layer_state{ layer_id = scratch.layer_id, state = 'normal', focus = true }
+        else
+            -- Minimizing hides the scratch terminal and keeps its shell running.
+            rex.session.set_layer_state{ layer_id = scratch.layer_id, state = 'minimized' }
+        end
+    end,
+}
+rex.bind('ctrl+shift+enter', 'scratch')
 
 -- Runs chezmoi apply in a floating terminal and reloads this configuration.
 -- The float closes on success and waits for Enter after a failure so its
